@@ -19,9 +19,6 @@ SECRET_KEY = 'xxxxxxxxx'
 3. start the flask app 
 ## Features 
 ### Existing features 
-- Blogs list display 
-- Blog operation: create, update, delete
+- Blog posts operation: create, display, update, delete
 - Database integration with SQLite 
 - User authentication: signup, login, logout
-### Upcoming features
-

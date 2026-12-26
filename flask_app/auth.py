@@ -35,6 +35,10 @@ def register():
             error = 'Username is required.'
         elif not password:
             error = 'Password is required.'
+        elif not 3 <= len(username) <= 12:
+            error = 'Username must be between 3 and 12 characters.'
+        elif not 3 <= len(password) <= 12:
+            error = 'Password must be between 3 and 12 characters.'
 
         # try to insert the new user data into the database.
         db = get_db()
@@ -60,7 +64,7 @@ def register():
         # show the error to the user
         flash(error)
 
-    return render_template('auth/register.html')
+    return render_template('auth/form.html', form_label='Register')
 
 @bp.route('/login', methods=('GET', 'POST'))
 def login(): 
@@ -95,7 +99,7 @@ def login():
 
         flash(error)
 
-    return render_template('auth/login.html')
+    return render_template('auth/form.html', form_label='Log in')
 
 # user's information should be loaded for other views if logged in
 # bp.before_app_request() registers a function that runs before the view function, 

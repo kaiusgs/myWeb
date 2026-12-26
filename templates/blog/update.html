@@ -8,7 +8,7 @@
 
 {% block content %}
     <div class="container" style="max-width: 45rem;">
-        <form method="post">
+        <form method="post" id="edit-post">
             <div class="mb-3">
                 <label class="form-label" for="title">Title</label>
                 <input type="text" class="form-control" name="title" id="title"
@@ -19,13 +19,17 @@
                 <label class="form-label" for="body">Content</label>
                 <textarea class="form-control" rows="15" name="body" id="body">{{ request.form['body'] or post['body'] }}</textarea>
             </div>
-        <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-sm btn-success opacity-50" style="width: 5.75em; white-space: nowrap;">Save</button>
         </form>
 
-        <form method="post" action="{{ url_for('blog.delete', id=post['id']) }}"> 
-            <button type="submit" class="btn btn-sm btn-success opacity-50" style="width: 5.75em; white-space: nowrap;" onclick="return confirm('Are you sure?');">Delete</button>
-        </form>
+        <div class="d-flex gap-2">
+            <a class="btn btn-sm btn-success opacity-50" style="width: 5.75em; white-space: nowrap;"
+               href="{{ url_for('blog.index') }}"
+               onclick="return confirm('Are you sure to discard all the changes?');">All posts</a>
+            <button type="submit" form="edit-post" class="btn btn-sm btn-success opacity-50"
+                    style="width: 5.75em; white-space: nowrap;">Save</button>
+            <form method="post" action="{{ url_for('blog.delete', id=post['id']) }}">
+                <button type="submit" class="btn btn-sm btn-success opacity-50" style="width: 5.75em; white-space: nowrap;" onclick="return confirm('Are you sure?');">Delete</button>
+            </form>
         </div>
     </div>
 {% endblock %}

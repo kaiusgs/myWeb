@@ -8,6 +8,13 @@ from flask_app.auth import login_required
 
 bp = Blueprint('blog', __name__)
 
+def validate_title(title):
+    if not title.strip():
+        return 'Title is required.'
+    if len(title) > 100:
+        return 'Title must be 100 characters or fewer.'
+    return None
+
 @bp.route('/')
 def index():
     db = get_db()
@@ -24,10 +31,7 @@ def create():
     if request.method == 'POST':
         title = request.form['title']
         body = request.form['body']
-        error = None
-
-        if not title:
-            error = 'Title is required.'
+        error = validate_title(title)
 
         if error is not None:
             flash(error)
@@ -73,10 +77,7 @@ def update(id):
     if request.method == 'POST':
         title = request.form['title']
         body = request.form['body']
-        error = None
-
-        if not title:
-            error = 'Title is required.'
+        error = validate_title(title)
 
         if error is not None:
             flash(error)
@@ -88,7 +89,7 @@ def update(id):
                 (title, body, id)
             )
             db.commit()
-            return redirect(url_for('blog.index'))
+            return redirect(url_for('blog.detail', id=id))
 
     return render_template('blog/update.html', post=post)
 
