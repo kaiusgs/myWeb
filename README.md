@@ -23,18 +23,5 @@ SECRET_KEY = 'xxxxxxxxx'
 - Blog operation: create, update, delete
 - Database integration with SQLite 
 - User authentication: signup, login, logout
-### Upcoming features 
-- finish unit test module
-- Blog content display page
-- Username password length check
-- Blog title length check
-- register limiting by fixed number
-- merge templates for login and register into one
-- merge templates for create and update into one
-- image uploading 
-- pagination
-- rate limiting on login or comments
-- authorization: admin vs normal user
-- email verification or password reset
-- admin panel & admin-only routes
-- Migrate here my blogs in CSDN 
+### Upcoming features
+

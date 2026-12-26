@@ -10,3 +10,4 @@ htmlcov/
 Pipfile
 Pipfile.lock
 .DS_Store
+AGENTS.md
