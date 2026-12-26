@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <article class="card bg-light text-dark border-light mx-auto my-4"
+             style="max-width: 45rem; --bs-bg-opacity: 0.6; overflow-wrap: anywhere;">
+        <div class="card-body">
+            <h1 class="card-title fs-2">{{ post['title'] }}</h1>
+            <p class="card-subtitle text-secondary small mb-3">
+                By {{ post['username'] }} · {{ post['created'].strftime('%Y-%m-%d') }}
+            </p>
+            <div style="white-space: pre-wrap; font-size: 1.125rem; line-height: 1.7;">{{ post['body'] }}</div>
+            <div class="d-flex gap-2 mt-3">
+                <a class="btn btn-sm btn-success opacity-50" style="width: 5.75em; white-space: nowrap;" href="{{ url_for('blog.index') }}">All posts</a>
+                {% if g.user and g.user['id'] == post['author_id'] %}
+                    <a class="btn btn-sm btn-success opacity-50" style="width: 5.75em; white-space: nowrap;" href="{{ url_for('blog.update', id=post['id']) }}">Edit post</a>
+                {% endif %}
+            </div>
+        </div>
+    </article>
+{% endblock %}

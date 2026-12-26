@@ -1,6 +1,6 @@
 # Kai's Blog 
 - Kai's blog website: http://kaiusgs.pythonanywhere.com/ 
-## Deploy
+## First-time Deploy
 0. Set up python environment
 ```
 python -m venv venv
