@@ -1,9 +1,12 @@
 archive/
 instance/
 venv/
+*.pyc
 __pycache__/
 .pytest_cache/
 flask_app/__pycache__/
 .coverage
+htmlcov/
 Pipfile
 Pipfile.lock
+.DS_Store
