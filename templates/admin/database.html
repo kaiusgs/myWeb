@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% macro delete_button(action, disabled=false) %}
+    <form method="post" action="{{ action }}"
+          onsubmit="return confirm('Are you sure?');">
+        <input type="hidden" name="token" value="{{ token }}">
+        <button type="submit" class="btn btn-sm btn-outline-danger"
+                {% if disabled %}disabled{% endif %}>Delete</button>
+    </form>
+{% endmacro %}
+
+{% block content %}
+    <section class="card bg-light text-dark border-light mx-auto my-4"
+             style="--bs-bg-opacity: 0.6;">
+        <div class="card-body small">
+            <h2 class="h5" id="post-heading">Post</h2>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle" aria-labelledby="post-heading">
+                    <thead>
+                        <tr>
+                            <th>ID</th><th>Created</th><th>AuthorID</th><th>AuthorName</th>
+                            <th>Title</th><th>Content</th><th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for post in posts %}
+                            <tr>
+                                <td>{{ post['id'] }}</td>
+                                <td>
+                                    <form method="post" class="d-flex gap-1"
+                                          action="{{ url_for('admin.update_created', id=post['id']) }}">
+                                        <input type="hidden" name="token" value="{{ token }}">
+                                        <input type="text" name="created" required
+                                               class="form-control form-control-sm"
+                                               style="width: 10.3rem;"
+                                               aria-label="Created timestamp for post {{ post['id'] }}"
+                                               value="{{ post['created'].isoformat(' ', timespec='seconds') }}">
+                                        <button class="btn btn-sm btn-outline-success" type="submit">Save</button>
+                                    </form>
+                                </td>
+                                <td>{{ post['author_id'] }}</td>
+                                <td>{{ post['author_name'] if post['author_name'] is not none else '—' }}</td>
+                                <td>{{ post['title'] }}</td>
+                                <td>{{ post['body'] }}</td>
+                                <td>{{ delete_button(url_for('admin.delete_post', id=post['id'])) }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="card bg-light text-dark border-light mx-auto my-4"
+             style="--bs-bg-opacity: 0.6;">
+        <div class="card-body small">
+            <h2 class="h5" id="user-heading">User</h2>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0" aria-labelledby="user-heading">
+                    <thead>
+                        <tr><th>ID</th><th>Username</th><th>Password</th><th>Action</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                            <tr>
+                                <td>{{ user['id'] }}</td>
+                                <td>{{ user['username'] }}</td>
+                                <td>*****</td>
+                                <td>
+                                    {{ delete_button(url_for('admin.delete_user', id=user['id']),
+                                                     disabled=user['id'] == g.user['id']) }}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+{% endblock %}

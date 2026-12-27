@@ -49,6 +49,9 @@ def create_app(test_config = None):
     # add_url_rule: associates the endpoint name 'index' with the / url 
     app.add_url_rule('/', endpoint = 'index')
 
+    from . import admin
+    app.register_blueprint(admin.bp)
+
     return app
 
 # ******************************
