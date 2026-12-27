@@ -22,13 +22,17 @@
         </form>
 
         <div class="d-flex gap-2">
+            <!-- asks for confirmation when the title or body differs from what was displayed in the edit form -->
             <a class="btn btn-sm btn-success opacity-50" style="width: 5.75em; white-space: nowrap;"
                href="{{ url_for('blog.index') }}"
-               onclick="return confirm('Are you sure to discard all the changes?');">All posts</a>
+               onclick="const { title, body } = document.getElementById('edit-post').elements;
+                        return (title.value === title.defaultValue && body.value === body.defaultValue)
+                            || confirm('Are you sure to discard all the changes?');">All posts</a>
             <button type="submit" form="edit-post" class="btn btn-sm btn-success opacity-50"
                     style="width: 5.75em; white-space: nowrap;">Save</button>
             <form method="post" action="{{ url_for('blog.delete', id=post['id']) }}">
-                <button type="submit" class="btn btn-sm btn-success opacity-50" style="width: 5.75em; white-space: nowrap;" onclick="return confirm('Are you sure?');">Delete</button>
+                <button type="submit" class="btn btn-sm btn-success opacity-50" style="width: 5.75em; white-space: nowrap;" 
+                    onclick="return confirm('Are you sure to delete the post?');">Delete</button>
             </form>
         </div>
     </div>

@@ -17,13 +17,35 @@ def validate_title(title):
 
 @bp.route('/')
 def index():
+    per_page = 8
+    # Reading page from the URL lets visitors bookmark a page 
+    # or return to it with their browser’s Back button
+    try:
+        page = int(request.args.get('page', '1'))
+    except ValueError:
+        abort(404)
+
     db = get_db()
+    total_posts = db.execute(
+        'SELECT COUNT(*) FROM post p JOIN user u ON p.author_id = u.id'
+    ).fetchone()[0]
+    total_pages = max(1, (total_posts + per_page - 1) // per_page)
+    
+    if not 1 <= page <= total_pages:
+        abort(404)
+
+    # fetch at most 8 posts per request
     posts = db.execute(
         'SELECT p.id, title, body, created, author_id, username'
         ' FROM post p JOIN user u ON p.author_id = u.id'
-        ' ORDER BY created DESC'
+        ' ORDER BY created DESC, p.id DESC'
+        ' LIMIT ? OFFSET ?',
+        (per_page, (page - 1) * per_page)
     ).fetchall()
-    return render_template('blog/index.html', posts=posts)
+    
+    return render_template(
+        'blog/index.html', posts=posts, page=page, total_pages=total_pages
+    )
 
 @bp.route('/create', methods=('GET', 'POST'))
 @login_required
