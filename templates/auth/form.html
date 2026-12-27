@@ -9,6 +9,16 @@
 {% block content %}
     <div class="container" style="max-width: 25rem;">
         <form method="post">
+            {% if invitation_required is defined %}
+                <div class="mb-3">
+                    <label class="form-label" for="invitation_code">Invitation Code</label>
+                    <input type="text" class="form-control" name="invitation_code" id="invitation_code"
+                           aria-describedby="invitation_hint"{% if invitation_required %} required{% endif %}>
+                    <div id="invitation_hint" class="form-text fst-italic">
+                        Contact <a href="mailto:kaiusgs@qq.com">kaiusgs@qq.com</a> for the code.
+                    </div>
+                </div>
+            {% endif %}
             <div class="mb-3">
                 <label class="form-label" for="username">Username</label>
                 <input type="text" class="form-control" name="username" id="username" required>

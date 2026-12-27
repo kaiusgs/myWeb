@@ -1,4 +1,5 @@
 import functools
+from secrets import compare_digest
 
 # A view function is the code you write to respond to requests to your application
 # A Blueprint is a way to organize a group of related views and other code
@@ -7,7 +8,7 @@ import functools
 # Then the blueprint is registered with the application when it is available
 
 from flask import (
-    Blueprint, flash, g, redirect, render_template, request, session, url_for
+    Blueprint, current_app, flash, g, redirect, render_template, request, session, url_for
 )
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -23,15 +24,20 @@ bp = Blueprint(
 
 @bp.route('/register', methods=('GET', 'POST'))
 def register():
+    expected_code = current_app.config.get('INVITATION_CODE', '')
 
     # the user submitted the form. start validating the input.
     if request.method == 'POST':
         username = request.form['username']
         password = request.form['password']
-        
+        invitation_code = request.form.get('invitation_code', '')
+
         error = None
-        # validate that username and password are not empty.
-        if not username:
+        if expected_code and not invitation_code:
+            error = 'Invitation code is required.'
+        elif expected_code and not compare_digest(invitation_code.encode(), expected_code.encode()):
+            error = 'Invalid invitation code.'
+        elif not username:
             error = 'Username is required.'
         elif not password:
             error = 'Password is required.'
@@ -64,7 +70,9 @@ def register():
         # show the error to the user
         flash(error)
 
-    return render_template('auth/form.html', form_label='Register')
+    return render_template(
+        'auth/form.html', form_label='Register', invitation_required=bool(expected_code)
+    )
 
 @bp.route('/login', methods=('GET', 'POST'))
 def login(): 
