@@ -1,5 +1,5 @@
 from flask import (
-    Blueprint, flash, g, redirect, render_template, request, url_for
+    Blueprint, flash, g, redirect, render_template, request, session, url_for
 )
 from werkzeug.exceptions import abort
 
@@ -17,7 +17,8 @@ def validate_title(title):
 
 @bp.route('/')
 def index():
-    per_page = 8
+    per_page = 6
+
     # Reading page from the URL lets visitors bookmark a page 
     # or return to it with their browser’s Back button
     try:
@@ -25,27 +26,40 @@ def index():
     except ValueError:
         abort(404)
 
+    post_source = ' FROM post p JOIN user u ON p.author_id = u.id'
+    params = ()
+    my_posts_only = g.user is not None and session.get('my_posts_only', False)
+    if my_posts_only:
+        post_source += ' WHERE p.author_id = ?'
+        params = (g.user['id'],)
+
     db = get_db()
     total_posts = db.execute(
-        'SELECT COUNT(*) FROM post p JOIN user u ON p.author_id = u.id'
+        'SELECT COUNT(*)' + post_source, params
     ).fetchone()[0]
     total_pages = max(1, (total_posts + per_page - 1) // per_page)
     
     if not 1 <= page <= total_pages:
         abort(404)
 
-    # fetch at most 8 posts per request
+    # fetch at most per_page posts per request
     posts = db.execute(
         'SELECT p.id, title, body, created, author_id, username'
-        ' FROM post p JOIN user u ON p.author_id = u.id'
-        ' ORDER BY created DESC, p.id DESC'
-        ' LIMIT ? OFFSET ?',
-        (per_page, (page - 1) * per_page)
+        + post_source
+        + ' ORDER BY created DESC, p.id DESC LIMIT ? OFFSET ?',
+        (*params, per_page, (page - 1) * per_page)
     ).fetchall()
     
     return render_template(
-        'blog/index.html', posts=posts, page=page, total_pages=total_pages
+        'blog/index.html', posts=posts, page=page, total_pages=total_pages,
+        my_posts_only=my_posts_only
     )
+
+@bp.route('/post-filter', methods=('POST',))
+@login_required
+def set_post_filter():
+    session['my_posts_only'] = request.form.get('scope') == 'mine'
+    return redirect(url_for('blog.index'))
 
 @bp.route('/create', methods=('GET', 'POST'))
 @login_required
