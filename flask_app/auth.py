@@ -13,6 +13,7 @@ from flask import (
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from flask_app.db import get_db
+from flask_app.images import remove_unused_images
 
 # Create a Blueprint
 bp = Blueprint(
@@ -103,6 +104,19 @@ def login():
             # Flask securely signs the data so that it can’t be tampered with
             session.clear()
             session['user_id'] = user['id']
+
+            # if the user is the administrator, do the image clean up
+            admin_username = current_app.config.get('ADMIN_USERNAME')
+            if admin_username and user['username'] == admin_username:
+                try:
+                    remove_unused_images()
+                except Exception:
+                    current_app.logger.exception('Image cleanup failed after administrator login.')
+                    flash(
+                        "You're signed in, but image cleanup failed. Check the application log for details.",
+                        "cleanup_error"
+                    )
+
             return redirect(url_for('index'))
 
         flash(error)

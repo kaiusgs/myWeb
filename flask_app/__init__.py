@@ -16,6 +16,7 @@ def create_app(test_config = None):
         # sets some default configuration 
         SECRET_KEY = 'dev', # should be overridden with a random value when deploying
         DATABASE = os.path.join(app.instance_path, 'flask_app.sqlite'), # the path where the SQLite database file will be saved
+        IMAGE_FOLDER = os.path.join(app.instance_path, 'images'),
         # app.instance_path: By default the folder 'instance' next to the package or module is assumed to be the instance path.
     )
 
@@ -51,6 +52,10 @@ def create_app(test_config = None):
 
     from . import admin
     app.register_blueprint(admin.bp)
+
+    from .images import bp as images_bp, cleanup_images
+    app.register_blueprint(images_bp)
+    app.cli.add_command(cleanup_images)
 
     return app
 

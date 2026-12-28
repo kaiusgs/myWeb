@@ -5,6 +5,7 @@ from werkzeug.exceptions import abort
 
 from flask_app.db import get_db
 from flask_app.auth import login_required
+from flask_app.images import IMAGE_PLACEHOLDER, check_post_images_for_save
 
 bp = Blueprint('blog', __name__)
 
@@ -67,7 +68,7 @@ def create():
     if request.method == 'POST':
         title = request.form['title']
         body = request.form['body']
-        error = validate_title(title)
+        error = validate_title(title) or check_post_images_for_save(body)
 
         if error is not None:
             flash(error)
@@ -103,7 +104,10 @@ def get_post(id, check_author = True):
 @bp.route('/<int:id>/detail')
 def detail(id):
     post = get_post(id, check_author=False)
-    return render_template('blog/detail.html', post=post)
+    return render_template(
+        'blog/detail.html', post=post,
+        body_parts=IMAGE_PLACEHOLDER.split(post['body'])
+    )
 
 @bp.route('/<int:id>/update', methods=('GET', 'POST'))
 @login_required
@@ -113,7 +117,7 @@ def update(id):
     if request.method == 'POST':
         title = request.form['title']
         body = request.form['body']
-        error = validate_title(title)
+        error = validate_title(title) or check_post_images_for_save(body)
 
         if error is not None:
             flash(error)

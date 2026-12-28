@@ -50,10 +50,16 @@
             {% block header %}{% endblock %}
         </div>
 
-        {% for message in get_flashed_messages() %}
-        <div class="container" style="max-width: 25rem;">
-            <div class="alert alert-warning" role="alert">{{ message }}</div>
-        </div>
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+            {% if category == 'cleanup_error' %}
+                <script data-message="{{ message }}">
+                    window.alert(document.currentScript.dataset.message);
+                </script>
+            {% else %}
+                <div class="container" style="max-width: 25rem;">
+                    <div class="alert alert-warning" role="alert">{{ message }}</div>
+                </div>
+            {% endif %}
         {% endfor %}
 
         {% block content %}{% endblock %}

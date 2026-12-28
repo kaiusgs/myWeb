@@ -1,0 +1,5 @@
+<input id="image-picker" type="file" accept=".jpg,.jpeg,.png" hidden>
+<button type="button" id="add-image" class="btn btn-sm btn-success opacity-50"
+        style="min-width: 6em; white-space: nowrap;"
+        data-upload-url="{{ url_for('images.upload') }}">Add image</button>
+<script defer src="{{ url_for('static', filename='post-images.js') }}"></script>

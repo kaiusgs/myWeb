@@ -12,15 +12,16 @@
             <div class="mb-3">
                 <label class="form-label" for="title">Title</label>
                 <input type="text" class="form-control" name="title" id="title"
-                    value="{{ request.form['title'] or post['title'] }}" required>
+                    value="{{ request.form.get('title', post['title']) }}" required>
                 <!-- if form has been submitted, then display the submitted title that so the user can fix any error -->
             </div>
             <div class="mb-3">
                 <label class="form-label" for="body">Content</label>
-                <textarea class="form-control" rows="15" name="body" id="body">{{ request.form['body'] or post['body'] }}</textarea>
+                <textarea class="form-control" rows="15" name="body" id="body">{{ request.form.get('body', post['body']) }}</textarea>
             </div>
         </form>
 
+        <div id="image-error" class="small text-danger mb-2" role="alert" hidden></div>
         <div class="d-flex gap-2">
             <!-- asks for confirmation when the title or body differs from what was displayed in the edit form -->
             <a class="btn btn-sm btn-success opacity-50" style="width: 5.75em; white-space: nowrap;"
@@ -28,7 +29,8 @@
                onclick="const { title, body } = document.getElementById('edit-post').elements;
                         return (title.value === title.defaultValue && body.value === body.defaultValue)
                             || confirm('Are you sure to discard all the changes?');">All posts</a>
-            <button type="submit" form="edit-post" class="btn btn-sm btn-success opacity-50"
+            {% include 'blog/image_upload.html' %}
+            <button type="submit" form="edit-post" id="save-post" class="btn btn-sm btn-success opacity-50"
                     style="width: 5.75em; white-space: nowrap;">Save</button>
             <form method="post" action="{{ url_for('blog.delete', id=post['id']) }}">
                 <button type="submit" class="btn btn-sm btn-success opacity-50" style="width: 5.75em; white-space: nowrap;" 

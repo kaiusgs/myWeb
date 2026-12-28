@@ -17,8 +17,10 @@
                 <label class="form-label" for="body">Content</label>
                 <textarea class="form-control" rows="15" name="body" id="body">{{ request.form['body'] }}</textarea>
             </div>
+            <div id="image-error" class="small text-danger mb-2" role="alert" hidden></div>
             <div>
-                <button type="submit" class="btn btn-sm btn-success opacity-50" style="width: 5.75em; white-space: nowrap;">Save</button>
+                {% include 'blog/image_upload.html' %}
+                <button type="submit" id="save-post" class="btn btn-sm btn-success opacity-50" style="width: 5.75em; white-space: nowrap;">Save</button>
             </div>
         </form>
     </div>
