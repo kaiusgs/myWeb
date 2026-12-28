@@ -19,9 +19,9 @@
                 {%- endfor -%}
             </div>
             <div class="d-flex gap-2 mt-3">
-                <a class="btn btn-sm btn-success opacity-50" style="width: 5.75em; white-space: nowrap;" href="{{ url_for('blog.index') }}">All posts</a>
+                <a class="btn btn-sm btn-success opacity-50" style="width: 5.75em; white-space: nowrap;" href="{{ url_for('blog.index', page=return_page) }}">Return</a>
                 {% if g.user and g.user['id'] == post['author_id'] %}
-                    <a class="btn btn-sm btn-success opacity-50" style="width: 5.75em; white-space: nowrap;" href="{{ url_for('blog.update', id=post['id']) }}">Edit post</a>
+                    <a class="btn btn-sm btn-success opacity-50" style="width: 5.75em; white-space: nowrap;" href="{{ url_for('blog.update', id=post['id'], return_page=return_page) }}">Edit post</a>
                 {% endif %}
             </div>
         </div>

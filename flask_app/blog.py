@@ -101,11 +101,14 @@ def get_post(id, check_author = True):
 
     return post
 
+def get_return_page():
+    return max(1, request.args.get('return_page', 1, type=int))
+
 @bp.route('/<int:id>/detail')
 def detail(id):
     post = get_post(id, check_author=False)
     return render_template(
-        'blog/detail.html', post=post,
+        'blog/detail.html', post=post, return_page=get_return_page(),
         body_parts=IMAGE_PLACEHOLDER.split(post['body'])
     )
 
@@ -113,6 +116,7 @@ def detail(id):
 @login_required
 def update(id):
     post = get_post(id)
+    return_page = get_return_page()
 
     if request.method == 'POST':
         title = request.form['title']
@@ -129,9 +133,9 @@ def update(id):
                 (title, body, id)
             )
             db.commit()
-            return redirect(url_for('blog.detail', id=id))
+            return redirect(url_for('blog.detail', id=id, return_page=return_page))
 
-    return render_template('blog/update.html', post=post)
+    return render_template('blog/update.html', post=post, return_page=return_page)
 
 @bp.route('/<int:id>/delete', methods=('POST',))
 @login_required
