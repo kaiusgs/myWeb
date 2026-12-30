@@ -1,13 +1,35 @@
 from flask import (
     Blueprint, flash, g, redirect, render_template, request, session, url_for
 )
+from markupsafe import Markup
 from werkzeug.exceptions import abort
 
 from flask_app.db import get_db
 from flask_app.auth import login_required
-from flask_app.images import IMAGE_PLACEHOLDER, check_post_images_for_save
+from flask_app.images import (
+    IMAGE_PLACEHOLDER, check_post_images_for_save, markdown, get_markdown_source,
+    uploaded_images,
+)
 
 bp = Blueprint('blog', __name__)
+
+# add some styling
+markdown.core.ruler.push(
+    'bootstrap_blocks', 
+    lambda state, classes={
+        'blockquote_open': 'ms-3 border-start border-3 ps-3', 
+        'table_open': 'table table-bordered', 
+        'fence': 'text-black', 
+        'code_block': 'text-black'
+    }: [token.attrJoin('class', classes[token.type]) 
+        for token in state.tokens if token.type in classes]
+)
+# make wide tables independently horizontally scrollable 
+markdown.renderer.rules.update(
+    table_open=lambda *args: '<div class="table-responsive">\n' 
+        + markdown.renderer.renderToken(*args),
+    table_close=lambda *args: markdown.renderer.renderToken(*args) + '</div>\n',
+)
 
 def validate_title(title):
     if not title.strip():
@@ -107,9 +129,31 @@ def get_return_page():
 @bp.route('/<int:id>/detail')
 def detail(id):
     post = get_post(id, check_author=False)
+    body = post['body']
+
+    markdown_html = None
+    body_parts = ()
+
+    markdown_source = get_markdown_source(body)
+    if markdown_source is not None:
+        # parse the markdown text
+        markdown_parse_env = {}
+        tokens = markdown.parse(markdown_source, markdown_parse_env)
+
+        # select image elements and update the url
+        for image in uploaded_images(tokens):
+            filename = image.attrs['src']
+            image.attrSet('src', url_for('images.file', filename=filename))
+            image.attrJoin('class', 'd-block img-fluid mx-auto py-3')
+
+        # render html
+        markdown_html = Markup(markdown.renderer.render(tokens, markdown.options, markdown_parse_env))
+    else:
+        body_parts = IMAGE_PLACEHOLDER.split(body)
+
     return render_template(
         'blog/detail.html', post=post, return_page=get_return_page(),
-        body_parts=IMAGE_PLACEHOLDER.split(post['body'])
+        markdown_html=markdown_html, body_parts=body_parts
     )
 
 @bp.route('/<int:id>/update', methods=('GET', 'POST'))

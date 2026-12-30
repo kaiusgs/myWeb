@@ -42,7 +42,7 @@ picker.addEventListener('change', async () => {
         }
 
         const { filename } = await response.json();
-        body.setRangeText(`[image:${filename}]`, insertionPoint, insertionPoint, 'end');
+        body.setRangeText(`![image](${filename})`, insertionPoint, insertionPoint, 'end');
         body.focus();
     } catch (error) {
         errorMessage.textContent = error.message || 'Upload failed. Please try again.';

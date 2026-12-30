@@ -40,7 +40,11 @@
                                 </td>
                                 <td>{{ post['author_id'] }}</td>
                                 <td>{{ post['author_name'] if post['author_name'] is not none else '—' }}</td>
-                                <td>{{ post['title'] }}</td>
+                                <td>
+                                    <a class="text-black" href="{{ url_for('blog.detail', id=post['id']) }}" target="_blank" rel="noopener">
+                                        {{ post['title'] }}
+                                    </a>
+                                </td>
                                 <td>{{ post['body'] }}</td>
                                 <td>{{ delete_button(url_for('admin.delete_post', id=post['id'])) }}</td>
                             </tr>

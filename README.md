@@ -20,7 +20,7 @@ SECRET_KEY = 'xxxxxxxxx'
 4. Initialize the database by command: `init-db`
 5. Start the flask app 
 ## Features 
-- Blog posts operation: create, display, update, delete
+- Blog posts operation: create, display(markdown), update, delete
 - Database integration with SQLite 
 - User authentication: signup, login, logout
 - Pagination and filtering

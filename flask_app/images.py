@@ -1,5 +1,6 @@
 import re
 import time
+from difflib import unified_diff
 from io import BytesIO
 from pathlib import Path
 from secrets import token_hex
@@ -7,6 +8,7 @@ from secrets import token_hex
 import click
 from flask import Blueprint, abort, current_app, g, request, send_from_directory
 from flask.cli import with_appcontext
+from markdown_it import MarkdownIt
 from PIL import Image, ImageOps
 from werkzeug.exceptions import RequestEntityTooLarge
 
@@ -20,8 +22,37 @@ MAX_IMAGE_PIXELS = 16_000_000
 IMAGE_FORMATS = {'jpg': 'JPEG', 'jpeg': 'JPEG', 'png': 'PNG'}
 
 IMAGE_NAME = re.compile(r'img_[0-9a-f]{32}\.jpg')
-IMAGE_PLACEHOLDER = re.compile(r'\[image:(' + IMAGE_NAME.pattern + r')\]')
+IMAGE_PLACEHOLDER = re.compile(rf'!\[image\]\(({IMAGE_NAME.pattern})\)')
 CLEANUP_AGE_SECONDS = 24 * 60 * 60
+
+# create a markdown parser
+markdown = MarkdownIt('js-default')
+
+# check the first-line marker,
+# return the marker-removed body if it has the marker,
+# return None otherwise.
+def get_markdown_source(body):
+    lines = body.splitlines(keepends=True)
+    if lines and lines[0].rstrip('\r\n') == 'MARKDOWN':
+        return ''.join(lines[1:])
+    return None
+
+# select image elements, exclude other types e.g. code
+def uploaded_images(tokens):
+    for block in tokens:
+        for token in block.children or ():
+            if token.type == 'image' and IMAGE_NAME.fullmatch(token.attrs['src']):
+                yield token
+
+# get all the image filenames from body 
+def referenced_images(body):
+    source = get_markdown_source(body)
+    if source is None:
+        return set(IMAGE_PLACEHOLDER.findall(body))
+
+    return {
+        image.attrs['src'] for image in uploaded_images(markdown.parse(source))
+    }
 
 
 @bp.route('/upload-image', methods=('POST',))
@@ -94,7 +125,7 @@ def file(filename):
 
 
 def check_post_images_for_save(body):
-    filenames = set(IMAGE_PLACEHOLDER.findall(body))
+    filenames = referenced_images(body)
     if not filenames:
         return None
 
@@ -123,7 +154,7 @@ def remove_unused_images():
 
         referenced = set()
         for post in db.execute('SELECT body FROM post'):
-            referenced.update(IMAGE_PLACEHOLDER.findall(post['body']))
+            referenced.update(referenced_images(post['body']))
 
         cutoff = time.time() - CLEANUP_AGE_SECONDS
         for path in folder.iterdir():
@@ -143,3 +174,46 @@ def remove_unused_images():
 def cleanup_images():
     removed = remove_unused_images()
     click.echo(f'Removed {removed} unused images.')
+
+
+@click.command('migrate-post-images')
+@click.option('--apply', is_flag=True, help='Write the converted post bodies.')
+@with_appcontext
+def migrate_post_images(apply):
+    """Preview or apply the image placeholder migration."""
+    old_placeholder = re.compile(rf'\[image:({IMAGE_NAME.pattern})\]')
+
+    post_count = 0
+    placeholder_count = 0
+    with get_db() as db:
+        if apply:
+            db.execute('BEGIN IMMEDIATE') # acquire lock
+
+        rows = db.execute(
+            "SELECT id, body FROM post WHERE instr(body, '[image:') > 0 ORDER BY id"
+        ).fetchall()
+        for row in rows:
+            post_id = row['id']
+            before = row['body']
+            after, count = old_placeholder.subn(r'![image](\1)', before)
+            if not count:
+                continue
+
+            diff = unified_diff(
+                before.splitlines(),
+                after.splitlines(),
+                fromfile=f'Post {post_id} (before)',
+                tofile=f'Post {post_id} (after)',
+                n=2,
+                lineterm='',
+            )
+            click.echo('\n'.join(diff))
+
+            if apply:
+                db.execute('UPDATE post SET body = ? WHERE id = ?', (after, post_id))
+
+            post_count += 1
+            placeholder_count += count
+
+    action = 'Converted' if apply else 'Would convert'
+    click.echo(f'{action} {placeholder_count} placeholder(s) in {post_count} post(s).')

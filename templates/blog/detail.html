@@ -8,16 +8,26 @@
             <p class="card-subtitle text-secondary small mb-3">
                 by {{ post['username'] }} · {{ post['created'].strftime('%Y-%m-%d') }}
             </p>
-            <div style="white-space: pre-wrap; font-size: 1.125rem; line-height: 1.7;">
-                {%- for part in body_parts -%}
-                    {%- if loop.index is even -%}
-                        <img class="d-block img-fluid mx-auto py-3"
-                             src="{{ url_for('images.file', filename=part) }}" alt="Post image">
-                    {%- else -%}
-                        {{ part }}
-                    {%- endif -%}
-                {%- endfor -%}
-            </div>
+            {% if markdown_html is not none %}
+                <div style="font-size: 1.125rem; line-height: 1.7;
+                            --bs-border-color: var(--bs-black);
+                            --bs-code-color: var(--bs-black);
+                            --bs-link-color: var(--bs-black);
+                            --bs-link-hover-color: var(--bs-black);">
+                    {{ markdown_html }}
+                </div>
+            {% else %}
+                <div style="white-space: pre-wrap; font-size: 1.125rem; line-height: 1.7;">
+                    {%- for part in body_parts -%}
+                        {%- if loop.index is even -%}
+                            <img class="d-block img-fluid mx-auto py-3"
+                                 src="{{ url_for('images.file', filename=part) }}" alt="Post image">
+                        {%- else -%}
+                            {{ part }}
+                        {%- endif -%}
+                    {%- endfor -%}
+                </div>
+            {% endif %}
             <div class="d-flex gap-2 mt-3">
                 <a class="btn btn-sm btn-success opacity-50" style="width: 5.75em; white-space: nowrap;" href="{{ url_for('blog.index', page=return_page) }}">Return</a>
                 {% if g.user and g.user['id'] == post['author_id'] %}

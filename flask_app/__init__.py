@@ -53,9 +53,10 @@ def create_app(test_config = None):
     from . import admin
     app.register_blueprint(admin.bp)
 
-    from .images import bp as images_bp, cleanup_images
+    from .images import bp as images_bp, cleanup_images, migrate_post_images
     app.register_blueprint(images_bp)
     app.cli.add_command(cleanup_images)
+    app.cli.add_command(migrate_post_images)
 
     return app
 
